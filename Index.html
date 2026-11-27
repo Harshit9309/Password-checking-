@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Generator & Strength Checker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: #1e293b;
+      padding: 28px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    h2 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 1.4rem;
+      color: #38bdf8;
+    }
+    .output-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+    button {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #0284c7;
+      color: #fff;
+    }
+    .generate-btn {
+      width: 100%;
+      margin-top: 16px;
+      font-size: 1rem;
+      padding: 14px;
+    }
+    .strength-bar {
+      height: 6px;
+      background: #334155;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s, background-color 0.3s;
+    }
+    .strength-text {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 18px;
+      text-align: right;
+    }
+    .control {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin-bottom: 16px;
+      accent-color: #38bdf8;
+    }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Password Generator</h2>
+  
+  <div class="output-box">
+    <input type="text" id="passwordOutput" placeholder="Click generate or type..." oninput="checkStrength()">
+    <button onclick="copyPassword()" id="copyBtn">Copy</button>
+  </div>
+
+  <div class="strength-bar">
+    <div class="strength-fill" id="strengthFill"></div>
+  </div>
+  <div class="strength-text" id="strengthText">Strength: None</div>
+
+  <div class="control">
+    <label for="lengthSlider">Password Length: <strong id="lengthVal">14</strong></label>
+  </div>
+  <input type="range" id="lengthSlider" min="6" max="32" value="14" oninput="updateLength()">
+
+  <div class="control">
+    <label for="uppercase">Include Uppercase (A-Z)</label>
+    <input type="checkbox" id="uppercase" checked>
+  </div>
+  <div class="control">
+    <label for="lowercase">Include Lowercase (a-z)</label>
+    <input type="checkbox" id="lowercase" checked>
+  </div>
+  <div class="control">
+    <label for="numbers">Include Numbers (0-9)</label>
+    <input type="checkbox" id="numbers" checked>
+  </div>
+  <div class="control">
+    <label for="symbols">Include Symbols (!@#$)</label>
+    <input type="checkbox" id="symbols" checked>
+  </div>
+
+  <button class="generate-btn" onclick="generatePassword()">Generate Password</button>
+</div>
+
+<script>
+  const chars = {
+    uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    lowercase: "abcdefghijklmnopqrstuvwxyz",
+    numbers: "0123456789",
+    symbols: "!@#$%^&*()_+-=[]{}|;:,.<>?"
+  };
+
+  function updateLength() {
+    document.getElementById("lengthVal").innerText = document.getElementById("lengthSlider").value;
+  }
+
+  function generatePassword() {
+    const length = document.getElementById("lengthSlider").value;
+    let allowedChars = "";
+    if (document.getElementById("uppercase").checked) allowedChars += chars.uppercase;
+    if (document.getElementById("lowercase").checked) allowedChars += chars.lowercase;
+    if (document.getElementById("numbers").checked) allowedChars += chars.numbers;
+    if (document.getElementById("symbols").checked) allowedChars += chars.symbols;
+
+    if (allowedChars === "") {
+      alert("Please select at least one character type!");
+      return;
+    }
+
+    let password = "";
+    for (let i = 0; i < length; i++) {
+      const randomIndex = Math.floor(Math.random() * allowedChars.length);
+      password += allowedChars[randomIndex];
+    }
+
+    document.getElementById("passwordOutput").value = password;
+    checkStrength();
+  }
+
+  function checkStrength() {
+    const password = document.getElementById("passwordOutput").value;
+    const fill = document.getElementById("strengthFill");
+    const text = document.getElementById("strengthText");
+
+    let score = 0;
+    if (password.length >= 8) score++;
+    if (password.length >= 12) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+
+    if (password.length === 0) {
+      fill.style.width = "0%";
+      text.innerText = "Strength: None";
+    } else if (score <= 2) {
+      fill.style.width = "33%";
+      fill.style.backgroundColor = "#ef4444";
+      text.innerText = "Strength: Weak";
+    } else if (score <= 4) {
+      fill.style.width = "66%";
+      fill.style.backgroundColor = "#eab308";
+      text.innerText = "Strength: Medium";
+    } else {
+      fill.style.width = "100%";
+      fill.style.backgroundColor = "#22c55e";
+      text.innerText = "Strength: Strong";
+    }
+  }
+
+  function copyPassword() {
+    const output = document.getElementById("passwordOutput");
+    if (!output.value) return;
+    navigator.clipboard.writeText(output.value);
+    const btn = document.getElementById("copyBtn");
+    btn.innerText = "Copied!";
+    setTimeout(() => btn.innerText = "Copy", 1500);
+  }
+
+  // Generate one automatically on load
+  window.onload = generatePassword;
+</script>
+
+</body>
+</html>
